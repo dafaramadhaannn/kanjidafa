@@ -668,6 +668,10 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
+// State filter rentang untuk tabel
+let filterRangeStart = 1;
+let filterRangeEnd = 613;
+
 // --- FILTER RENTANG & CHECKBOX ---
 function updateSelectedCount() {
   document.getElementById('selected-count').textContent = selectedIds.size;
@@ -676,6 +680,10 @@ function updateSelectedCount() {
 document.getElementById('btn-apply-range').addEventListener('click', () => {
   const start = Math.max(1, parseInt(document.getElementById('range-start').value) || 1);
   const end = Math.min(613, parseInt(document.getElementById('range-end').value) || 613);
+  
+  filterRangeStart = start;
+  filterRangeEnd = end;
+
   selectedIds.clear();
   KANJI_DATA.forEach(item => {
     if (item.no >= start && item.no <= end) selectedIds.add(item.no);
@@ -687,6 +695,11 @@ document.getElementById('btn-apply-range').addEventListener('click', () => {
 });
 
 document.getElementById('btn-select-all').addEventListener('click', () => {
+  filterRangeStart = 1;
+  filterRangeEnd = 613;
+  document.getElementById('range-start').value = 1;
+  document.getElementById('range-end').value = 613;
+
   selectedIds = new Set(KANJI_DATA.map(k => k.no));
   currentPage = 1;
   renderTable();
@@ -707,11 +720,14 @@ const searchInput = document.getElementById('search-input');
 function getFilteredData() {
   const q = searchInput.value.toLowerCase().trim();
   return KANJI_DATA.filter(item =>
-    item.no.toString().includes(q) ||
-    item.kanji.toLowerCase().includes(q) ||
-    item.kana.toLowerCase().includes(q) ||
-    item.romaji.toLowerCase().includes(q) ||
-    item.arti.toLowerCase().includes(q)
+    item.no >= filterRangeStart &&
+    item.no <= filterRangeEnd && (
+      item.no.toString().includes(q) ||
+      item.kanji.toLowerCase().includes(q) ||
+      item.kana.toLowerCase().includes(q) ||
+      item.romaji.toLowerCase().includes(q) ||
+      item.arti.toLowerCase().includes(q)
+    )
   );
 }
 
