@@ -425,3 +425,50 @@ td.romaji-cell {
     grid-template-columns: 1fr;
   }
 }
+.fc-status-bar {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.fc-mark-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.btn-success {
+  background-color: #16a34a;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-success:hover { background-color: #15803d; }
+
+.btn-danger {
+  background-color: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger:hover { background-color: #b91c1c; }
+
+.btn-warning {
+  background-color: #d97706;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-warning:hover { background-color: #b45309; }
