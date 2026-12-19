@@ -63,6 +63,7 @@
     </section>
 
     <!-- TAB 2: FLASHCARD 3D -->
+    <!-- TAB 2: FLASHCARD 3D -->
     <section id="tab-flashcard" class="tab-content">
       <div class="fc-controls">
         <label>Sisi Depan:
@@ -74,7 +75,14 @@
           </select>
         </label>
         <button id="btn-fc-shuffle" class="btn-secondary">Acak Kartu</button>
+        <button id="btn-fc-review-unknown" class="btn-warning" style="display:none;">Ulangi Belum Hafal (<span id="unknown-count">0</span>)</button>
+        <button id="btn-fc-reset-deck" class="btn-secondary" style="display:none;">Kembali ke Semua</button>
         <span id="fc-counter">1 / 613</span>
+      </div>
+
+      <div class="fc-status-bar">
+        <span>Sudah Hafal: <strong id="known-count" style="color: var(--success, #16a34a);">0</strong></span>
+        <span>Belum Hafal: <strong id="unknown-count-bar" style="color: var(--danger, #dc2626);">0</strong></span>
       </div>
 
       <div class="flashcard-scene" id="flashcard-scene">
@@ -84,13 +92,18 @@
         </div>
       </div>
 
+      <!-- Tombol Tandai Hafal / Belum -->
+      <div class="fc-mark-buttons">
+        <button id="btn-fc-unknown" class="btn-danger">✖ Belum Hafal</button>
+        <button id="btn-fc-known" class="btn-success">✔ Sudah Hafal</button>
+      </div>
+
       <div class="fc-nav">
         <button id="btn-fc-prev" class="btn-primary">&larr; Sebelumnya</button>
         <button id="btn-fc-flip" class="btn-secondary">Balik Kartu (Spasi)</button>
         <button id="btn-fc-next" class="btn-primary">Selanjutnya &rarr;</button>
       </div>
     </section>
-
     <!-- TAB 3: KUIS ACAK -->
     <section id="tab-kuis" class="tab-content">
       <div class="quiz-setup" id="quiz-setup">
