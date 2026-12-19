@@ -648,6 +648,9 @@ const itemsPerPage = 10;
 
 let fcDeck = [];
 let fcIndex = 0;
+let knownIds = new Set();
+let unknownIds = new Set();
+let isReviewingUnknown = false;
 
 let quizQuestions = [];
 let quizCurrentIdx = 0;
@@ -802,6 +805,7 @@ document.getElementById('check-visible').addEventListener('change', (e) => {
 });
 
 // --- FLASHCARD 3D ---
+// --- FLASHCARD 3D ---
 const flashcardEl = document.getElementById('flashcard');
 const cardFrontEl = document.getElementById('card-front');
 const cardBackEl = document.getElementById('card-back');
@@ -811,9 +815,30 @@ function getSelectedItems() {
   return KANJI_DATA.filter(item => selectedIds.has(item.no));
 }
 
+function updateFcStatus() {
+  document.getElementById('known-count').textContent = knownIds.size;
+  document.getElementById('unknown-count').textContent = unknownIds.size;
+  document.getElementById('unknown-count-bar').textContent = unknownIds.size;
+
+  const btnReview = document.getElementById('btn-fc-review-unknown');
+  const btnReset = document.getElementById('btn-fc-reset-deck');
+
+  if (unknownIds.size > 0 && !isReviewingUnknown) {
+    btnReview.style.display = 'inline-block';
+  } else {
+    btnReview.style.display = 'none';
+  }
+
+  btnReset.style.display = isReviewingUnknown ? 'inline-block' : 'none';
+}
+
 function initFlashcard() {
+  isReviewingUnknown = false;
+  knownIds.clear();
+  unknownIds.clear();
   fcDeck = getSelectedItems();
   fcIndex = 0;
+  updateFcStatus();
   renderFlashcard();
 }
 
@@ -821,49 +846,107 @@ function renderFlashcard() {
   flashcardEl.classList.remove('flipped');
   if (fcDeck.length === 0) {
     document.getElementById('fc-counter').textContent = '0 / 0';
-    cardFrontEl.innerHTML = '<div class="fc-sub-text">Pilih minimal 1 kanji pada filter di atas.</div>';
+    cardFrontEl.innerHTML = '<div class="fc-sub-text">Tidak ada kartu di daftar ini.</div>';
     cardBackEl.innerHTML = '';
     return;
   }
 
+  if (fcIndex >= fcDeck.length) fcIndex = 0;
   const item = fcDeck[fcIndex];
   const mode = fcFrontMode.value;
   document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
 
+  let statusBadge = '';
+  if (knownIds.has(item.no)) statusBadge = ' • ✔ Hafal';
+  else if (unknownIds.has(item.no)) statusBadge = ' • ✖ Belum';
+
   if (mode === 'kanji') {
-    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}</span><div class="fc-main-text">${item.kanji}</div>`;
+    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}${statusBadge}</span><div class="fc-main-text">${item.kanji}</div>`;
     cardBackEl.innerHTML = `
-      <span class="fc-badge">No. ${item.no}</span>
+      <span class="fc-badge">No. ${item.no}${statusBadge}</span>
       <div class="fc-sub-text">${item.kana}</div>
       <div class="fc-romaji">${item.romaji}</div>
       <div class="fc-meaning">${item.arti}</div>
     `;
   } else if (mode === 'kanji-kana') {
     cardFrontEl.innerHTML = `
-      <span class="fc-badge">No. ${item.no}</span>
+      <span class="fc-badge">No. ${item.no}${statusBadge}</span>
       <div class="fc-main-text">${item.kanji}</div>
       <div class="fc-sub-text">${item.kana}</div>
       <div class="fc-romaji">${item.romaji}</div>
     `;
-    cardBackEl.innerHTML = `<span class="fc-badge">No. ${item.no}</span><div class="fc-meaning">${item.arti}</div>`;
+    cardBackEl.innerHTML = `<span class="fc-badge">No. ${item.no}${statusBadge}</span><div class="fc-meaning">${item.arti}</div>`;
   } else if (mode === 'meaning') {
-    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}</span><div class="fc-meaning">${item.arti}</div>`;
+    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}${statusBadge}</span><div class="fc-meaning">${item.arti}</div>`;
     cardBackEl.innerHTML = `
-      <span class="fc-badge">No. ${item.no}</span>
+      <span class="fc-badge">No. ${item.no}${statusBadge}</span>
       <div class="fc-main-text">${item.kanji}</div>
       <div class="fc-sub-text">${item.kana}</div>
       <div class="fc-romaji">${item.romaji}</div>
     `;
   } else if (mode === 'romaji') {
-    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}</span><div class="fc-main-text" style="font-size:1.9rem">${item.romaji}</div>`;
+    cardFrontEl.innerHTML = `<span class="fc-badge">No. ${item.no}${statusBadge}</span><div class="fc-main-text" style="font-size:1.9rem">${item.romaji}</div>`;
     cardBackEl.innerHTML = `
-      <span class="fc-badge">No. ${item.no}</span>
+      <span class="fc-badge">No. ${item.no}${statusBadge}</span>
       <div class="fc-main-text">${item.kanji}</div>
       <div class="fc-sub-text">${item.kana}</div>
       <div class="fc-meaning">${item.arti}</div>
     `;
   }
 }
+
+document.getElementById('btn-fc-known').addEventListener('click', () => {
+  if (fcDeck.length === 0) return;
+  const item = fcDeck[fcIndex];
+  unknownIds.delete(item.no);
+  knownIds.add(item.no);
+  updateFcStatus();
+
+  if (isReviewingUnknown) {
+    fcDeck.splice(fcIndex, 1);
+    if (fcDeck.length === 0) {
+      alert('Mantap! Semua kartu yang belum hafal sudah selesai dikuasai.');
+      isReviewingUnknown = false;
+      fcDeck = getSelectedItems();
+      fcIndex = 0;
+      updateFcStatus();
+    } else if (fcIndex >= fcDeck.length) {
+      fcIndex = 0;
+    }
+    renderFlashcard();
+  } else {
+    fcIndex = (fcIndex + 1) % fcDeck.length;
+    renderFlashcard();
+  }
+});
+
+document.getElementById('btn-fc-unknown').addEventListener('click', () => {
+  if (fcDeck.length === 0) return;
+  const item = fcDeck[fcIndex];
+  knownIds.delete(item.no);
+  unknownIds.add(item.no);
+  updateFcStatus();
+
+  fcIndex = (fcIndex + 1) % fcDeck.length;
+  renderFlashcard();
+});
+
+document.getElementById('btn-fc-review-unknown').addEventListener('click', () => {
+  if (unknownIds.size === 0) return;
+  isReviewingUnknown = true;
+  fcDeck = KANJI_DATA.filter(item => unknownIds.has(item.no));
+  fcIndex = 0;
+  updateFcStatus();
+  renderFlashcard();
+});
+
+document.getElementById('btn-fc-reset-deck').addEventListener('click', () => {
+  isReviewingUnknown = false;
+  fcDeck = getSelectedItems();
+  fcIndex = 0;
+  updateFcStatus();
+  renderFlashcard();
+});
 
 document.getElementById('flashcard-scene').addEventListener('click', () => {
   if (fcDeck.length > 0) flashcardEl.classList.toggle('flipped');
